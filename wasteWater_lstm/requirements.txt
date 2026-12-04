@@ -1,0 +1,8 @@
+# LSTM pipeline (pipeline.pkl + lstm_model.keras)
+# Requires Python 3.9-3.11 (tested on 3.9). The .keras file needs Keras 3 (TensorFlow >= 2.16).
+# Install: pip install -r requirements.txt
+tensorflow==2.16.2
+scikit-learn==1.2.2
+pandas==1.5.3
+numpy==1.26.4
+joblib==1.3.2

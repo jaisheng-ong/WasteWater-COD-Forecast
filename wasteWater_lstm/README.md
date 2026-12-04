@@ -21,14 +21,21 @@ Both files must be present in the same folder for the pipeline to load correctly
 
 ## Requirements
 
+Python 3.9–3.11 (tested on 3.9). From inside this folder, install everything with one command:
+
+```bash
+pip install -r requirements.txt
 ```
-tensorflow>=2.16   # the .keras file was saved with Keras 3 and will not load in Keras 2 / TF <= 2.15
-keras>=3
-scikit-learn
-pandas
-numpy
-joblib
+
+Using a fresh virtual environment is recommended:
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate        # Windows  (macOS/Linux: source .venv/bin/activate)
+pip install -r requirements.txt
 ```
+
+The `.keras` file was saved with Keras 3, so it needs TensorFlow 2.16 or newer (it will not load with TensorFlow 2.15 or older). The scalers in `pipeline.pkl` were saved with scikit-learn 1.2.2.
 
 ---
 

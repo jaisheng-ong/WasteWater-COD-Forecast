@@ -20,10 +20,21 @@ PyCaret bundles the full preprocessing pipeline (imputation, scaling, etc.) toge
 
 ## Requirements
 
+Python 3.9–3.11 (tested on 3.9). From inside this folder, install everything with one command:
+
+```bash
+pip install -r requirements.txt
 ```
-pycaret==3.2.0   # the .pkl was saved with PyCaret 3.2.0 / scikit-learn 1.2.2 (Python 3.9)
-pandas
+
+Using a fresh virtual environment is recommended:
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate        # Windows  (macOS/Linux: source .venv/bin/activate)
+pip install -r requirements.txt
 ```
+
+The `.pkl` was saved with PyCaret 3.2.0 and scikit-learn 1.2.2, so these exact versions are pinned.
 
 ---
 
