@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.10.1)  4 DEC 2026 20:34
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.10.1)  4 DEC 2026 20:40
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -743,19 +743,19 @@ Package hyperref Info: Link coloring OFF on input line 23.
 \@outlinefile=\write4
 \openout4 = `main.out'.
 
-LaTeX Font Info:    Trying to load font information for U+msa on input line 35.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 36.
 
 
 (/opt/texlive/texdir/texmf-dist/tex/latex/amsfonts/umsa.fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 35.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 36.
 
 
 (/opt/texlive/texdir/texmf-dist/tex/latex/amsfonts/umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 )
-Underfull \hbox (badness 6592) in paragraph at lines 54--55
+Underfull \hbox (badness 6592) in paragraph at lines 55--56
 []\OT1/ptm/m/n/10 A fea-ture ab-la-tion (raw sen-sors, lag-1, Kalman,
  []
 
@@ -765,25 +765,25 @@ ve/texdir/texmf-dist/fonts/enc/dvips/base/8r.enc}
 
 ]
 LaTeX Font Info:    Trying to load font information for OT1+pcr on input line 1
-45.
+46.
 
 (/opt/texlive/texdir/texmf-dist/tex/latex/psnfss/ot1pcr.fd
 File: ot1pcr.fd 2001/06/04 font definitions for OT1/pcr.
 )
 LaTeX Font Info:    Font shape `OT1/pcr/m/it' in size <8> not available
-(Font)              Font shape `OT1/pcr/m/sl' tried instead on input line 184.
+(Font)              Font shape `OT1/pcr/m/sl' tried instead on input line 185.
 
-Underfull \hbox (badness 1642) in paragraph at lines 209--210
+Underfull \hbox (badness 1642) in paragraph at lines 210--211
 []\OT1/ptm/m/n/10 The 15 pro-cess vari-ables cor-re-late only weakly with
  []
 
 [2]
-Underfull \hbox (badness 10000) in paragraph at lines 279--280
+Underfull \hbox (badness 10000) in paragraph at lines 280--281
 []\OT1/ptm/m/n/10 An LSTM net-work [[]] was im-ple-mented in
  []
 
 
-Underfull \hbox (badness 5787) in paragraph at lines 281--282
+Underfull \hbox (badness 5787) in paragraph at lines 282--283
 []\OT1/ptm/m/n/10 Hyperparameters were searched with Op-tuna's tree-
  []
 
@@ -793,29 +793,29 @@ t>
 File: assets/fig_feature_engineering_progression.png Graphic file (type png)
 <use assets/fig_feature_engineering_progression.png>
 Package pdftex.def Info: assets/fig_feature_engineering_progression.png  used o
-n input line 344.
+n input line 345.
 (pdftex.def)             Requested size: 252.0pt x 123.1106pt.
  [4 <./assets/fig_feature_engineering_progression.png>]
 <assets/fig_champion_faceoff.png, id=200, 460.8417pt x 497.2176pt>
 File: assets/fig_champion_faceoff.png Graphic file (type png)
 <use assets/fig_champion_faceoff.png>
 Package pdftex.def Info: assets/fig_champion_faceoff.png  used on input line 40
-1.
+2.
 (pdftex.def)             Requested size: 226.79846pt x 244.70093pt.
  [5 <./assets/fig_champion_faceoff.png>]
-Underfull \hbox (badness 1755) in paragraph at lines 446--447
+Underfull \hbox (badness 1755) in paragraph at lines 447--448
 []\OT1/ptm/m/n/8 H.-I. Liu, K. F.-R. Liu, and S.-H. Chen, ``Hy-brid soft sens-i
 ng
  []
 
 
-Underfull \hbox (badness 1383) in paragraph at lines 446--447
+Underfull \hbox (badness 1383) in paragraph at lines 447--448
 \OT1/ptm/m/it/8 2024 IEEE 16th Int. Conf. Hu-manoid, Nan-otech-nol-ogy, In-for-
 ma-
  []
 
 
-Underfull \hbox (badness 2913) in paragraph at lines 446--447
+Underfull \hbox (badness 2913) in paragraph at lines 447--448
 \OT1/ptm/m/it/8 tion Tech-nol-ogy, Com-mu-ni-ca-tion and Con-trol, En-vi-ron-me
 nt, and
  []
@@ -870,7 +870,7 @@ urw/times/utmb8a.pfb></opt/texlive/texdir/texmf-dist/fonts/type1/urw/times/utmb
 i8a.pfb></opt/texlive/texdir/texmf-dist/fonts/type1/urw/times/utmr8a.pfb></opt/
 texlive/texdir/texmf-dist/fonts/type1/urw/times/utmri8a.pfb></opt/texlive/texdi
 r/texmf-dist/fonts/type1/urw/zapfding/uzdr.pfb>
-Output written on main.pdf (6 pages, 552265 bytes).
+Output written on main.pdf (6 pages, 552608 bytes).
 PDF statistics:
  342 PDF objects out of 1000 (max. 8388607)
  277 compressed objects within 3 object streams
