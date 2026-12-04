@@ -4,7 +4,7 @@
 
 **Paper (preprint, PDF):** https://jaisheng-ong.github.io/WasteWater-COD-Forecast/main.pdf
 
-*Temporal Feature Engineering versus Deep Learning for Soft Sensing of Aeration-Tank COD: A Leakage-Controlled Benchmark on Industrial Wastewater Data*. Ong Jai Sheng, Department of Computer Science, University of Cincinnati.
+*Temporal Feature Engineering versus Deep Learning for Soft Sensing of Aeration-Tank COD: A Leakage-Controlled Benchmark on Industrial Wastewater Data*. Ong Jai Sheng, College of Engineering and Applied Science, University of Cincinnati.
 
 This repository contains the paper source and the two trained models from the study. The models predict the next day's chemical oxygen demand in the aeration tank (`AT_COD`) of an industrial wastewater treatment plant.
 

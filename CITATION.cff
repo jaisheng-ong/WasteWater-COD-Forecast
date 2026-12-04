@@ -5,7 +5,8 @@ type: software
 authors:
   - family-names: "Ong"
     given-names: "Jai Sheng"
-    affiliation: "Department of Computer Science, University of Cincinnati"
+    affiliation: "College of Engineering and Applied Science, University of Cincinnati"
+    email: "ongjs@mail.uc.edu"
 repository-code: "https://github.com/jaisheng-ong/WasteWater-COD-Forecast"
 url: "https://jaisheng-ong.github.io/WasteWater-COD-Forecast/main.pdf"
 license: CC-BY-NC-ND-4.0
@@ -25,7 +26,7 @@ preferred-citation:
   authors:
     - family-names: "Ong"
       given-names: "Jai Sheng"
-      affiliation: "Department of Computer Science, University of Cincinnati"
+      affiliation: "College of Engineering and Applied Science, University of Cincinnati"
   year: 2026
   notes: "Preprint"
   url: "https://jaisheng-ong.github.io/WasteWater-COD-Forecast/main.pdf"
