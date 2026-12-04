@@ -2,7 +2,9 @@
 
 Predicts **AT_COD** (Aeration Tank Chemical Oxygen Demand) for wastewater discharge compliance monitoring.  
 Trained on 15 process variables plus two leakage-free features derived from past AT_COD (Kalman filter + ARIMA) (865 training days; tested on the last 97 days, chronological 90/10 split).  
-Holdout result of the saved seed-42 model: **R² 0.931, MAE 1.84 mg/L**. The best Optuna trial reached R² 0.946, but that search was scored on the test days, so it is optimistic. Across five random seeds the same configuration scored R² 0.874–0.950.
+Holdout result of **this saved model: R² 0.884, MAE 2.58 mg/L** (last 97 days).
+
+> This file comes from a separate training run of the same configuration. The paper's actual-vs-predicted figure uses an earlier, unsaved run (R² 0.931, MAE 1.84 mg/L). LSTM training varies from run to run: across five random seeds the paper reports R² 0.874–0.950. The best Optuna trial reached R² 0.946, but that search was scored on the test days, so it is optimistic.
 
 ---
 
@@ -20,8 +22,8 @@ Both files must be present in the same folder for the pipeline to load correctly
 ## Requirements
 
 ```
-tensorflow
-keras
+tensorflow>=2.16   # the .keras file was saved with Keras 3 and will not load in Keras 2 / TF <= 2.15
+keras>=3
 scikit-learn
 pandas
 numpy
@@ -116,4 +118,4 @@ The `predict()` call returns a DataFrame with two columns:
 | Loss function | MAE |
 | Lag window (`n_in`) | 1 day |
 | Train / Test split | 90 / 10 (chronological) |
-| Holdout R² / MAE (seed 42) | 0.931 / 1.84 mg/L |
+| Holdout R² / MAE (this saved model) | 0.884 / 2.58 mg/L |

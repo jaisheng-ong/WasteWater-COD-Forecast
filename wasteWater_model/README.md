@@ -21,7 +21,7 @@ PyCaret bundles the full preprocessing pipeline (imputation, scaling, etc.) toge
 ## Requirements
 
 ```
-pycaret
+pycaret==3.2.0   # the .pkl was saved with PyCaret 3.2.0 / scikit-learn 1.2.2 (Python 3.9)
 pandas
 ```
 
