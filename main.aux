@@ -2,29 +2,103 @@
 \providecommand\hyper@newdestlabel[2]{}
 \providecommand\HyField@AuxAddToFields[1]{}
 \providecommand\HyField@AuxAddToCoFields[2]{}
+\citation{gernaey2004}
+\citation{kadlec2009}
+\citation{newhart2019}
+\citation{elrawy2021}
+\citation{wang2021}
+\citation{liu2024}
+\citation{liu2024}
 \@writefile{toc}{\contentsline {section}{\numberline {I}Introduction}{1}{section.1}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {II}Materials and Methods}{1}{section.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-A}}Dataset and Biological Treatment Process}{1}{subsection.2.1}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Four-stage industrial wastewater treatment pipeline. Solid arrows denote the direction of wastewater flow. Dashed arrows indicate the sensor variables collected at each stage.}}{1}{figure.1}\protected@file@percent }
-\newlabel{fig:process_flow}{{1}{1}{Four-stage industrial wastewater treatment pipeline. Solid arrows denote the direction of wastewater flow. Dashed arrows indicate the sensor variables collected at each stage}{figure.1}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {I}{\ignorespaces Measured Process Variables Grouped by Treatment Stage}}{1}{table.1}\protected@file@percent }
-\newlabel{tab:variables}{{I}{1}{Measured Process Variables Grouped by Treatment Stage}{table.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-B}}Target-Derived Feature Engineering (The Kalman/ARIMA Pipeline)}{2}{subsection.2.2}\protected@file@percent }
-\newlabel{eq:kf_state}{{1}{2}{Target-Derived Feature Engineering (The Kalman/ARIMA Pipeline)}{equation.1}{}}
-\newlabel{eq:kf_obs}{{2}{2}{Target-Derived Feature Engineering (The Kalman/ARIMA Pipeline)}{equation.2}{}}
-\newlabel{eq:kf_predict_state}{{3}{2}{Target-Derived Feature Engineering (The Kalman/ARIMA Pipeline)}{equation.3}{}}
-\newlabel{eq:kf_predict_cov}{{4}{2}{Target-Derived Feature Engineering (The Kalman/ARIMA Pipeline)}{equation.4}{}}
-\newlabel{eq:kf_gain}{{5}{2}{Target-Derived Feature Engineering (The Kalman/ARIMA Pipeline)}{equation.5}{}}
-\newlabel{eq:kf_update_state}{{6}{2}{Target-Derived Feature Engineering (The Kalman/ARIMA Pipeline)}{equation.6}{}}
-\newlabel{eq:kf_update_cov}{{7}{2}{Target-Derived Feature Engineering (The Kalman/ARIMA Pipeline)}{equation.7}{}}
-\newlabel{eq:ksp1}{{8}{2}{Target-Derived Feature Engineering (The Kalman/ARIMA Pipeline)}{equation.8}{}}
-\newlabel{eq:arima}{{9}{3}{Target-Derived Feature Engineering (The Kalman/ARIMA Pipeline)}{equation.9}{}}
-\newlabel{eq:ksp2}{{10}{3}{Target-Derived Feature Engineering (The Kalman/ARIMA Pipeline)}{equation.10}{}}
-\newlabel{eq:pipeline}{{11}{3}{Target-Derived Feature Engineering (The Kalman/ARIMA Pipeline)}{equation.11}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-C}}Proposed Regression Architecture: Extra Trees}{3}{subsection.2.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-D}}Deep Learning Benchmark (Phase 3 LSTM Optimization)}{3}{subsection.2.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-E}}Experimental Setup and Evaluation Metrics}{3}{subsection.2.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {III}Results and Discussion}{3}{section.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {IV}Conclusion}{3}{section.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {V}References}{3}{section.5}\protected@file@percent }
-\gdef \@abspage@last{3}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-A}}Dataset and Treatment Process}{1}{subsection.2.1}\protected@file@percent }
+\citation{obrien2007}
+\citation{liu2024}
+\citation{kalman1960}
+\citation{shumway1982}
+\citation{pykalman}
+\citation{box2015}
+\citation{rts1965}
+\@writefile{lot}{\contentsline {table}{\numberline {I}{\ignorespaces Dataset Variables Grouped by Source and Their Role in This Study}}{2}{table.1}\protected@file@percent }
+\newlabel{tab:variables}{{I}{2}{Dataset Variables Grouped by Source and Their Role in This Study}{table.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-B}}Preprocessing}{2}{subsection.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-C}}Target-Derived Feature Engineering}{2}{subsection.2.3}\protected@file@percent }
+\newlabel{sec:features}{{\mbox  {II-C}}{2}{Target-Derived Feature Engineering}{subsection.2.3}{}}
+\newlabel{eq:kf_state}{{1}{2}{Target-Derived Feature Engineering}{equation.1}{}}
+\newlabel{eq:kf_obs}{{2}{2}{Target-Derived Feature Engineering}{equation.2}{}}
+\newlabel{eq:kf_predict}{{3}{2}{Target-Derived Feature Engineering}{equation.3}{}}
+\newlabel{eq:kf_gain}{{4}{2}{Target-Derived Feature Engineering}{equation.4}{}}
+\newlabel{eq:kf_update}{{5}{2}{Target-Derived Feature Engineering}{equation.5}{}}
+\newlabel{eq:ksp1}{{6}{2}{Target-Derived Feature Engineering}{equation.6}{}}
+\citation{akaike1974}
+\citation{pmdarima}
+\citation{hyndman2008}
+\citation{pycaret}
+\citation{geurts2006}
+\citation{grinsztajn2022}
+\citation{hochreiter1997}
+\citation{chollet2015}
+\citation{abadi2016}
+\citation{kingma2015}
+\citation{akiba2019}
+\citation{bergmeir2012}
+\citation{tashman2000}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Four-stage industrial wastewater treatment pipeline. Solid arrows denote the direction of wastewater flow; dashed arrows indicate the sensor variables collected at each stage.}}{3}{figure.1}\protected@file@percent }
+\newlabel{fig:process_flow}{{1}{3}{Four-stage industrial wastewater treatment pipeline. Solid arrows denote the direction of wastewater flow; dashed arrows indicate the sensor variables collected at each stage}{figure.1}{}}
+\newlabel{eq:arima}{{7}{3}{Target-Derived Feature Engineering}{equation.7}{}}
+\newlabel{eq:ksp2}{{8}{3}{Target-Derived Feature Engineering}{equation.8}{}}
+\newlabel{eq:pipeline}{{9}{3}{Target-Derived Feature Engineering}{equation.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-D}}Dataset Variants}{3}{subsection.2.4}\protected@file@percent }
+\newlabel{sec:variants}{{\mbox  {II-D}}{3}{Dataset Variants}{subsection.2.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-E}}Traditional Machine Learning}{3}{subsection.2.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-F}}Deep Learning Benchmark}{3}{subsection.2.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-G}}Experimental Setup and Evaluation}{3}{subsection.2.7}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {II}{\ignorespaces Extra Trees $R^2$ under different validation protocols (tuned model; holdout = chronological last 10\%)}}{4}{table.2}\protected@file@percent }
+\newlabel{tab:protocol}{{II}{4}{Extra Trees $R^2$ under different validation protocols (tuned model; holdout = chronological last 10\%)}{table.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {III}Results and Discussion}{4}{section.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-A}}Validation Protocol and Temporal Leakage}{4}{subsection.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-B}}Feature Engineering Ablation}{4}{subsection.3.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {III}{\ignorespaces Holdout performance by input set. Extra Trees: all metrics; LR and LightGBM: $R^2$ only}}{4}{table.3}\protected@file@percent }
+\newlabel{tab:ablation}{{III}{4}{Holdout performance by input set. Extra Trees: all metrics; LR and LightGBM: $R^2$ only}{table.3}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Extra Trees holdout MAE for each input set. The dashed line marks the naive persistence forecast ($\hat  {y}_t=y_{t-1}$).}}{4}{figure.2}\protected@file@percent }
+\newlabel{fig:progression}{{2}{4}{Extra Trees holdout MAE for each input set. The dashed line marks the naive persistence forecast ($\hat {y}_t=y_{t-1}$)}{figure.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-C}}Comparison with Naive Baselines}{4}{subsection.3.3}\protected@file@percent }
+\citation{grinsztajn2022}
+\citation{liu2024}
+\@writefile{lot}{\contentsline {table}{\numberline {IV}{\ignorespaces Holdout performance on the 97-day D3 test window, with single-fit training time}}{5}{table.4}\protected@file@percent }
+\newlabel{tab:baselines}{{IV}{5}{Holdout performance on the 97-day D3 test window, with single-fit training time}{table.4}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {V}{\ignorespaces LSTM hyperparameter search (three independent Optuna studies). The score is the best holdout $R^2$ found and is optimistically biased}}{5}{table.5}\protected@file@percent }
+\newlabel{tab:optuna}{{V}{5}{LSTM hyperparameter search (three independent Optuna studies). The score is the best holdout $R^2$ found and is optimistically biased}{table.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-D}}Deep Learning versus Traditional Machine Learning}{5}{subsection.3.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-E}}Limitations}{5}{subsection.3.5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Actual versus predicted \texttt  {AT\_COD} on the 97-day holdout for Extra Trees (D3) and the original seed-42 LSTM run.}}{5}{figure.3}\protected@file@percent }
+\newlabel{fig:faceoff}{{3}{5}{Actual versus predicted \texttt {AT\_COD} on the 97-day holdout for Extra Trees (D3) and the original seed-42 LSTM run}{figure.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {IV}Conclusion}{5}{section.4}\protected@file@percent }
+\citation{liu2024}
+\bibcite{gernaey2004}{1}
+\bibcite{kadlec2009}{2}
+\bibcite{newhart2019}{3}
+\bibcite{elrawy2021}{4}
+\bibcite{wang2021}{5}
+\bibcite{liu2024}{6}
+\bibcite{obrien2007}{7}
+\bibcite{kalman1960}{8}
+\bibcite{shumway1982}{9}
+\bibcite{pykalman}{10}
+\bibcite{rts1965}{11}
+\bibcite{box2015}{12}
+\bibcite{akaike1974}{13}
+\bibcite{pmdarima}{14}
+\bibcite{hyndman2008}{15}
+\bibcite{pycaret}{16}
+\bibcite{geurts2006}{17}
+\bibcite{grinsztajn2022}{18}
+\bibcite{hochreiter1997}{19}
+\bibcite{chollet2015}{20}
+\bibcite{abadi2016}{21}
+\bibcite{kingma2015}{22}
+\bibcite{akiba2019}{23}
+\bibcite{bergmeir2012}{24}
+\bibcite{tashman2000}{25}
+\@writefile{toc}{\contentsline {section}{References}{6}{section*.1}\protected@file@percent }
+\gdef \@abspage@last{6}

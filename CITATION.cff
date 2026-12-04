@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use this work (paper, figures or models), you must cite it as below."
+title: "Temporal Feature Engineering versus Deep Learning for Soft Sensing of Aeration-Tank COD: A Leakage-Controlled Benchmark on Industrial Wastewater Data"
+type: software
+authors:
+  - family-names: "Ong"
+    given-names: "Jai Sheng"
+    affiliation: "Department of Computer Science, University of Cincinnati"
+repository-code: "https://github.com/jaisheng-ong/WasteWater-COD-Forecast"
+url: "https://jaisheng-ong.github.io/WasteWater-COD-Forecast/main.pdf"
+license: CC-BY-NC-ND-4.0
+date-released: 2026-12-04
+keywords:
+  - wastewater treatment
+  - chemical oxygen demand
+  - soft sensor
+  - Kalman filter
+  - ARIMA
+  - Extra Trees
+  - LSTM
+  - time-series cross-validation
+preferred-citation:
+  type: unpublished
+  title: "Temporal Feature Engineering versus Deep Learning for Soft Sensing of Aeration-Tank COD: A Leakage-Controlled Benchmark on Industrial Wastewater Data"
+  authors:
+    - family-names: "Ong"
+      given-names: "Jai Sheng"
+      affiliation: "Department of Computer Science, University of Cincinnati"
+  year: 2026
+  notes: "Preprint"
+  url: "https://jaisheng-ong.github.io/WasteWater-COD-Forecast/main.pdf"

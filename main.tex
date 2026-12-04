@@ -1,56 +1,72 @@
-
-%\documentclass[12pt]{article}
 \documentclass[conference]{IEEEtran}
 
-\usepackage{graphicx}
-\graphicspath{ {assets/} }
-
 \usepackage{xcolor}
-\usepackage[margin=1in]{geometry}
-\usepackage{setspace}
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{booktabs}
 \usepackage{graphicx}
-\usepackage{float}
+\graphicspath{ {assets/} }
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning}
 \usepackage{pifont}
-\usepackage{hyperref}
+\usepackage[hidelinks]{hyperref}
 
 % Stage colours used in the process-flow TikZ figure
 \colorlet{cpwt}{blue!70!black}
 \colorlet{cwao}{green!55!black}
 \colorlet{cet}{violet!80!black}
 \colorlet{cat}{blue!80!black}
-% Command to mark a section as completed
-\newcommand{\completedsection}[1]{{\color{green!60!black}\section{#1}}}
 
-\title{Research Plan: COD Prediction in Wastewater Treatment}
-\author{Ong Jai Sheng}
-\date{\today}
+% All numbers in this paper are produced by waste_water/paper_results.py
+% and stored in waste_water/results/paper_results.csv.
 
 \begin{document}
+
+\title{Temporal Feature Engineering versus Deep Learning for Soft Sensing of Aeration-Tank COD: A Leakage-Controlled Benchmark on Industrial Wastewater Data}
+
+\author{\IEEEauthorblockN{Ong Jai Sheng}
+\IEEEauthorblockA{Department of Computer Science\\
+University of Cincinnati\\
+Cincinnati, OH, USA}}
+
 \maketitle
-\onehalfspacing
 
-Core Question: How do different temporal feature engineering strategies (Raw Sensor Baseline vs.\ Kalman Filtering vs.\ Kalman+ARIMA) and different modelling architectures (Traditional Machine Learning vs.\ Deep Learning) affect out-of-sample $R^2$ performance when predicting wastewater \texttt{AT\_COD}?
+\begin{abstract}
+Chemical oxygen demand (COD) in the aeration tank of an activated-sludge plant is a key indicator of treatment performance, but it is measured infrequently and fluctuates strongly in industrial settings. This study builds a daily soft sensor for aeration-tank COD from 983 days of operational data covering a four-stage industrial treatment train. Two target-derived features are generated under a strict walk-forward protocol: a Kalman-filtered COD level and an ARIMA one-step forecast of the Kalman-smoothed series. These are compared, using a chronological holdout, across traditional machine learning (Extra Trees selected by PyCaret) and an Optuna-tuned long short-term memory (LSTM) network. Three findings emerge. First, shuffled $k$-fold cross-validation is badly misleading on these data: Extra Trees scored $R^2=0.905$ under shuffled validation but only $0.190$ on the chronological holdout. Second, the 15 process sensors alone carry little predictive information, and nearly all accuracy comes from the target's own history. With the Kalman+ARIMA features, Extra Trees reached $R^2=0.955$ (MAE $1.36$~mg/L), but a naive persistence forecast matched it ($R^2=0.955$, MAE $1.38$~mg/L). Third, the LSTM did not outperform Extra Trees. Across five random seeds its holdout $R^2$ ranged from $0.874$ to $0.950$, and it required roughly 20 times more training time. The results argue for leakage-safe validation, mandatory naive baselines, and simple models in small-sample wastewater soft sensing.
+\end{abstract}
 
+\begin{IEEEkeywords}
+Wastewater treatment, chemical oxygen demand, soft sensor, Kalman filter, ARIMA, Extra Trees, LSTM, data leakage, time-series cross-validation
+\end{IEEEkeywords}
 
+%======================================================================
 \section{Introduction}
+%======================================================================
 
+The activated-sludge process is the workhorse of biological wastewater treatment, yet its behaviour is nonlinear, non-stationary and strongly autocorrelated~\cite{gernaey2004}. Chemical oxygen demand (COD) in the aeration tank summarises the residual organic load reaching the biological stage and is therefore a primary operational indicator. Laboratory COD analysis is slow and infrequent, which has motivated data-driven \emph{soft sensors} that infer hard-to-measure quality variables from routinely logged process data~\cite{kadlec2009, newhart2019}. Machine-learning soft sensors for treatment plants have been reported with a wide range of algorithms~\cite{elrawy2021, wang2021}. Industrial plants, however, pose particular difficulties. Influent composition is batch-driven, records are short, and correlations between upstream sensors and downstream quality are often weak.
 
+Liu \emph{et al.}~\cite{liu2024} addressed these difficulties with a hybrid soft sensor that combines partial least squares (PLS) regression in a moving time window with Kalman-filter forecasts of the target used as additional features. Adding the time-series feature reduced COD mean absolute error (MAE) by 46.5\%. That work leaves two questions open. The first is whether a more flexible learner, a tree ensemble or a recurrent neural network, can extract more from the same information. The second is how much of the apparent accuracy of such models survives a validation protocol that respects time.
+
+This paper addresses both questions on a second industrial dataset. Its contributions are as follows:
+\begin{itemize}
+    \item A leakage-free walk-forward pipeline that produces two target-derived features, a Kalman-filtered level and an ARIMA forecast of the Kalman-smoothed series, using only data strictly before each prediction day.
+    \item A direct comparison of shuffled $k$-fold cross-validation, time-series cross-validation and a chronological holdout, which quantifies how strongly shuffling inflates scores on wastewater data.
+    \item A feature ablation (raw sensors, lag-1, Kalman, Kalman+ARIMA) and a comparison of Extra Trees with an Optuna-tuned LSTM. Both are reported against naive baselines (persistence and the engineered features used directly as forecasts) and include seed variability and training cost.
+\end{itemize}
+
+%======================================================================
 \section{Materials and Methods}
+%======================================================================
 
-\subsection{Dataset and Biological Treatment Process}
+\subsection{Dataset and Treatment Process}
 
-To maintain industrial confidentiality, the dataset used in this study was derived by applying a controlled stochastic perturbation to operational measurements from an active biological wastewater treatment facility. Specifically, independent Gaussian noise with a standard deviation of 0.5\% of each variable's observed range was applied to the original sensor readings, producing a statistically representative simulated dataset that preserves the temporal dynamics and inter-variable relationships of the real process while preventing proprietary data disclosure. The resulting dataset comprised 983 chronological daily observations spanning the full operational record of the facility.
+To maintain industrial confidentiality, the dataset was derived by applying a controlled stochastic perturbation to operational measurements from an active biological wastewater treatment facility. Following~\cite{liu2024}, independent Gaussian noise with a standard deviation of 0.5\% of each variable's observed range was added to the original readings. The perturbation preserves the temporal dynamics and inter-variable relationships of the process while preventing disclosure of proprietary data. The dataset comprises 983 consecutive daily observations from 9~April~2023 to 16~December~2025, with no missing values or duplicated rows.
 
-The treatment process follows a four-stage pipeline, illustrated in Fig.~\ref{fig:process_flow}. Raw industrial wastewater first enters the Process Wastewater Tank (PWT), which acts as a primary collection and homogenisation buffer. The wastewater then passes through Wet Air Oxidation (WAO), a thermochemical pre-treatment stage that breaks down refractory organic compounds prior to biological treatment. The partially oxidised effluent subsequently enters the Equalization Tank (ET), which stabilises flow and load variability before the final biological stage. The aeration tank (AT) constitutes the core activated sludge reactor, where aerobic microorganisms mineralise residual organic matter under controlled aeration.
+The treatment train has four stages (Fig.~\ref{fig:process_flow}). Raw industrial wastewater enters the Process Wastewater Tank (PWT), a collection and homogenisation buffer. It then passes through Wet Air Oxidation (WAO), a thermochemical pre-treatment that breaks down refractory organics. The partially oxidised effluent enters the Equalization Tank (ET), which damps flow and load variability. The final stage is the aeration tank (AT), the activated-sludge reactor in which aerobic micro-organisms mineralise the residual organic matter.
 
-\begin{figure}[H]
+\begin{figure*}[t]
 \centering
-\resizebox{\linewidth}{!}{%
+\resizebox{0.92\textwidth}{!}{%
 \begin{tikzpicture}[
     font=\small,
     box/.style={rounded corners=4pt, line width=1.5pt,
@@ -65,7 +81,6 @@ The treatment process follows a four-stage pipeline, illustrated in Fig.~\ref{fi
                       dashed, thick, draw=gray!50},
 ]
 
-%% ---- Stage header boxes ----------------------------------------
 \node[box, draw=cpwt, fill=cpwt!10] (s1)
     {\textcolor{cpwt}{\Large\ding{172}}\\[3pt]
      \textbf{Process Wastewater}\\
@@ -86,12 +101,10 @@ The treatment process follows a four-stage pipeline, illustrated in Fig.~\ref{fi
      \textbf{Aeration Tank}\\
      \textbf{(AT)}};
 
-%% ---- Process flow arrows ---------------------------------------
 \draw[mainarrow] (s1.east) -- (s2.west);
 \draw[mainarrow] (s2.east) -- (s3.west);
 \draw[mainarrow] (s3.east) -- (s4.west);
 
-%% ---- Variable boxes --------------------------------------------
 \node[varbox, draw=cpwt, below=1.5cm of s1] (v1)
     {\textbf{15}~PWT\_COD};
 
@@ -110,15 +123,14 @@ The treatment process follows a four-stage pipeline, illustrated in Fig.~\ref{fi
 \node[varbox, draw=cat, below=1.5cm of s4] (v4)
     {\textbf{1}~~AT\_COD\\[2pt]
      \textbf{2}~~AT\_DO\\[2pt]
-     \textbf{3}~~AT\_pH\\[2pt]
-     \textbf{4}~~AT\_Inflow\\[2pt]
-     \textbf{5}~~AT\_FM\_Ratio\\[2pt]
-     \textbf{6}~~AT\_MLSS\\[2pt]
-     \textbf{7}~~AT\_Temp\\[2pt]
-     \textbf{8}~~AT\_Aeration\_Rate\\[2pt]
-     \textbf{9}~~AT\_Conductivity};
+     \textbf{3}~~AT\_Inflow\\[2pt]
+     \textbf{4}~~AT\_FM\_Ratio\\[2pt]
+     \textbf{5}~~AT\_MLSS\\[2pt]
+     \textbf{6}~~AT\_Temp\\[2pt]
+     \textbf{7}~~AT\_Aeration\_Rate\\[2pt]
+     \textbf{8}~~AT\_Conductivity\\[2pt]
+     \textbf{9}~~BM\_ratio};
 
-%% ---- Dashed drop arrows ----------------------------------------
 \draw[dasharrow] (s1.south) -- (v1.north);
 \draw[dasharrow] (s2.south) -- (v2.north);
 \draw[dasharrow] (s3.south) -- (v3.north);
@@ -126,137 +138,370 @@ The treatment process follows a four-stage pipeline, illustrated in Fig.~\ref{fi
 
 \end{tikzpicture}%
 }
-\caption{Four-stage industrial wastewater treatment pipeline.
-         Solid arrows denote the direction of wastewater flow.
-         Dashed arrows indicate the sensor variables collected at
-         each stage.}
+\caption{Four-stage industrial wastewater treatment pipeline. Solid arrows denote the direction of wastewater flow; dashed arrows indicate the sensor variables collected at each stage.}
 \label{fig:process_flow}
-\end{figure}
+\end{figure*}
 
-The sole prediction target of this study is the Chemical Oxygen Demand within the aeration tank (\texttt{AT\_COD}), which quantifies the residual organic load at the biological treatment stage and is the primary operational indicator of treatment performance. Although Dissolved Oxygen (\texttt{AT\_DO}) is listed in the raw dataset and is physically relevant to the aeration process, it was excluded from the modelling pipeline during preprocessing and is not a prediction target in this study. Table~\ref{tab:variables} summarises the full set of measured variables, their abbreviations, and their roles.
+The prediction target is the aeration-tank COD (\texttt{AT\_COD}, mg/L; mean 49.5, standard deviation 9.9, range 26.9--127.9). Dissolved oxygen (\texttt{AT\_DO}) is also recorded but is not used as an input or a target in this study. Table~\ref{tab:variables} lists all measured variables.
 
-\begin{table}[H]
-    \caption{Measured Process Variables Grouped by Treatment Stage}
-    \label{tab:variables}
-    \centering
-    \includegraphics[width=\linewidth]{dataset.png}
+\begin{table}[t]
+\caption{Dataset Variables Grouped by Source and Their Role in This Study}
+\label{tab:variables}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llc@{}}
+\toprule
+Variable & Abbreviation & Role \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Aeration tank (AT)}} \\
+\quad COD                                 & \texttt{AT\_COD}           & Target \\
+\quad Dissolved oxygen                    & \texttt{AT\_DO}            & Excluded$^{a}$ \\
+\quad Inflow volume                       & \texttt{AT\_Inflow}        & Input \\
+\quad Food-to-microorganism ratio         & \texttt{AT\_FM\_Ratio}     & Input \\
+\quad Mixed liquor suspended solids       & \texttt{AT\_MLSS}          & Input \\
+\quad Temperature                         & \texttt{AT\_Temp}          & Input \\
+\quad Aeration rate                       & \texttt{AT\_Aeration\_Rate} & Input \\
+\quad Conductivity                        & \texttt{AT\_Conductivity}  & Input \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Equalization tank (ET)}} \\
+\quad COD                                 & \texttt{ET\_COD}           & Excluded$^{b}$ \\
+\quad Phenol                              & \texttt{ET\_Phenol}        & Input \\
+\quad Orthophosphate                      & \texttt{ET\_OP}            & Input \\
+\quad Ammonia nitrogen                    & \texttt{ET\_NH$_4$-N}      & Input \\
+\quad pH                                  & \texttt{ET\_pH}            & Input \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Upstream process (PWT and WAO stages)}} \\
+\quad PWT COD concentration               & \texttt{PWT\_COD}          & Input \\
+\quad Post-WAO COD concentration          & \texttt{PostWAO\_COD}      & Input \\
+\quad PWT direct flow                     & \texttt{PWT\_Flow}         & Input \\
+\quad WAO process flow                    & \texttt{WAO\_Flow}         & Input \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Microbial image recognition (AT sludge)}} \\
+\quad Beneficial microbial ratio$^{c}$    & \texttt{BM\_ratio}         & Input \\
+\quad Microbial category fractions        & \texttt{c1}--\texttt{c8}$^{d}$ & Excluded$^{e}$ \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Derived from past \texttt{AT\_COD} (Section~\ref{sec:features})}} \\
+\quad Previous-day COD                    & \texttt{AT\_COD}$_{t-1}$   & Input (D1b) \\
+\quad Kalman-filtered level               & \texttt{AT\_CODKSp1}       & Input (D2, D3) \\
+\quad ARIMA forecast (smoothed)          & \texttt{AT\_CODKSp2}       & Input (D3) \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+\parbox{\linewidth}{\scriptsize
+$^{a}$Not used as input or target in this study.
+$^{b}$Removed for multicollinearity (VIF 21.14).
+$^{c}$Count of swimming ciliates, stalked ciliates and rotifers divided by the total microbial count.
+$^{d}$\texttt{c5} is absent from the dataset.
+$^{e}$Removed for measurement unreliability.}
 \end{table}
 
+\subsection{Preprocessing}
 
-Prior to modelling, a structured preprocessing pipeline was applied to reduce the 25 available sensor variables to a clean predictor set. First, \texttt{AT\_DO} was excluded based on domain considerations, and the raw microbial count columns (\texttt{c1}--\texttt{c8}) were removed due to measurement unreliability, reducing the candidate feature set to 16 variables. Second, Variance Inflation Factor (VIF) analysis was conducted to detect multicollinearity. The variable \texttt{ET\_COD} was identified with a VIF score of 21.14, far exceeding the standard threshold of 10, and was subsequently dropped. This yielded a final set of \textbf{15 core predictor variables} fed into all downstream models.
+\texttt{AT\_DO} was excluded on domain grounds, and the microbial fraction columns (\texttt{c1}--\texttt{c8}) were removed because of measurement unreliability. The aggregated microbial indicator \texttt{BM\_ratio} was retained. Multicollinearity among the remaining inputs was assessed with the variance inflation factor (VIF)~\cite{obrien2007}. \texttt{ET\_COD} had a VIF of 21.14, well above the conventional threshold of~10, and was removed. \texttt{AT\_FM\_Ratio} (VIF 20.62) was retained because it is the operational food-to-microorganism ratio. The final input set therefore contains \textbf{15 process variables} (14 process measurements plus \texttt{BM\_ratio}; Table~\ref{tab:variables}), to which zero, one or two target-derived features are added depending on the dataset variant (Section~\ref{sec:variants}).
 
-A fundamental physical constraint governing this process is the aeration tank's hydraulic retention time of approximately six days. Consequently, influent quality fluctuations required up to six days to manifest in the effluent, meaning contemporaneous sensor readings did not reflect instantaneous cause-and-effect relationships. This temporal delay dictated the time-series architecture of the predictive models: input features were constructed as six-day rolling averages of the process variables to forecast the aeration tank state six days ahead, strictly aligning the machine learning formulation with the physical dynamics of the system.
+All models predict \texttt{AT\_COD} on day $t$ from inputs available by day $t$. The sensor variables are same-day readings. Every target-derived feature uses only \texttt{AT\_COD} values up to day $t-1$, so no information about the target day leaks into the inputs. The aeration tank's hydraulic retention time is about six days, so upstream disturbances take several days to reach the effluent. Liu \emph{et al.}~\cite{liu2024} exploited this delay with six-day averaged inputs and a six-day horizon. The present study instead considers the one-day-ahead problem, leaving multi-day horizons for future work.
 
-\subsection{Target-Derived Feature Engineering (The Kalman/ARIMA Pipeline)}
+\subsection{Target-Derived Feature Engineering}
+\label{sec:features}
 
-Because the 15 core sensor variables retained after preprocessing lacked sufficient direct correlation with the volatile \texttt{AT\_COD} target, two autoregressive features were engineered directly from the target time series under a strict walk-forward expanding-window protocol. Each feature was constructed at every time step $t$ using only observations available strictly before $t$, ensuring no future information contaminated any training sample.
+The 15 process variables correlate only weakly with \texttt{AT\_COD}, so two autoregressive features were engineered from the target series itself. Each feature was computed at every day $t$ from observations strictly before $t$ under a walk-forward expanding-window protocol.
 
-\textbf{Part 1: Kalman Filter State-Space Formulation.}
-The Kalman-filtered feature \texttt{AT\_CODKSp1} was derived by modelling the \texttt{AT\_COD} time series as a two-dimensional linear dynamical system. The state vector $\mathbf{x}_t = [\mu_t,\;\dot{\mu}_t]^\top \in \mathbb{R}^2$ encodes the instantaneous COD level $\mu_t$ and its first-order rate of change $\dot{\mu}_t$. The system obeys the discrete-time state-space equations
-
+\textbf{Kalman filter feature.} \texttt{AT\_COD} is modelled as a linear Gaussian state-space system~\cite{kalman1960} with state $\mathbf{x}_t = [\mu_t,\;\dot{\mu}_t]^\top$ (level and rate of change):
 \begin{equation}
     \mathbf{x}_t = \mathbf{F}\,\mathbf{x}_{t-1} + \mathbf{w}_{t-1}, \qquad \mathbf{w}_{t-1} \sim \mathcal{N}(\mathbf{0},\,\mathbf{Q})
     \label{eq:kf_state}
 \end{equation}
-
 \begin{equation}
     z_t = \mathbf{H}\,\mathbf{x}_t + v_t, \qquad v_t \sim \mathcal{N}(0,\,R)
     \label{eq:kf_obs}
 \end{equation}
-
-where $z_t$ is the scalar observed \texttt{AT\_COD} at time $t$; $\mathbf{F} = \bigl[\begin{smallmatrix}1&1\\0&1\end{smallmatrix}\bigr]$ is the constant-velocity state transition matrix; $\mathbf{H} = [1,\;0]$ is the observation matrix that extracts the level component; $\mathbf{Q}$ and $R$ are the process and observation noise covariance matrices, respectively; and $\mathbf{w}_{t-1}$, $v_t$ are mutually independent zero-mean Gaussian noise terms. The noise covariances were initialised empirically as the \texttt{pykalman} library defaults: $\mathbf{Q}^{(0)} = 0.1\,\mathbf{I}_2$ and $R^{(0)} = 0.1$, with initial state mean $\hat{\mathbf{x}}_0 = [1,\,0]^\top$ and initial error covariance $\mathbf{P}_0 = \mathbf{I}_2$. These parameters were then refined at each expanding-window step by the Expectation--Maximisation (EM) algorithm over $n_\text{iter}=10$ iterations.
-
-The filter propagates estimates through a two-step recursive cycle. In the \emph{prediction} step, the prior state estimate and error covariance are projected forward:
-
+where $z_t$ is the observed COD, $\mathbf{F} = \bigl[\begin{smallmatrix}1&1\\0&1\end{smallmatrix}\bigr]$ is the constant-velocity transition matrix and $\mathbf{H} = [1,\;0]$. The noise covariances were initialised to $\mathbf{Q}^{(0)} = 0.1\,\mathbf{I}_2$ and $R^{(0)} = 0.1$, with $\hat{\mathbf{x}}_0 = [1,\,0]^\top$ and $\mathbf{P}_0 = \mathbf{I}_2$. They were re-estimated at every window step by the expectation--maximisation (EM) algorithm~\cite{shumway1982} with 10 iterations, using \texttt{pykalman}~\cite{pykalman}. The filter alternates a prediction step,
 \begin{equation}
-    \hat{\mathbf{x}}_{t|t-1} = \mathbf{F}\,\hat{\mathbf{x}}_{t-1|t-1}
-    \label{eq:kf_predict_state}
+    \hat{\mathbf{x}}_{t|t-1} = \mathbf{F}\,\hat{\mathbf{x}}_{t-1|t-1}, \qquad
+    \mathbf{P}_{t|t-1} = \mathbf{F}\,\mathbf{P}_{t-1|t-1}\,\mathbf{F}^\top + \mathbf{Q},
+    \label{eq:kf_predict}
 \end{equation}
-
+with an update step,
 \begin{equation}
-    \mathbf{P}_{t|t-1} = \mathbf{F}\,\mathbf{P}_{t-1|t-1}\,\mathbf{F}^\top + \mathbf{Q}
-    \label{eq:kf_predict_cov}
-\end{equation}
-
-where $\hat{\mathbf{x}}_{t|t-1}$ is the predicted state estimate at time $t$ given observations up to $t-1$, and $\mathbf{P}_{t|t-1}$ is its associated error covariance matrix. In the \emph{update} step, the new observation $z_t$ is assimilated through the Kalman gain:
-
-\begin{equation}
-    \mathbf{K}_t = \mathbf{P}_{t|t-1}\,\mathbf{H}^\top \!\left(\mathbf{H}\,\mathbf{P}_{t|t-1}\,\mathbf{H}^\top + R\right)^{-1}
+    \mathbf{K}_t = \mathbf{P}_{t|t-1}\mathbf{H}^\top \!\left(\mathbf{H}\mathbf{P}_{t|t-1}\mathbf{H}^\top + R\right)^{-1}
     \label{eq:kf_gain}
 \end{equation}
-
 \begin{equation}
-    \hat{\mathbf{x}}_{t|t} = \hat{\mathbf{x}}_{t|t-1} + \mathbf{K}_t\!\left(z_t - \mathbf{H}\,\hat{\mathbf{x}}_{t|t-1}\right)
-    \label{eq:kf_update_state}
+\begin{aligned}
+    \hat{\mathbf{x}}_{t|t} &= \hat{\mathbf{x}}_{t|t-1} + \mathbf{K}_t\!\left(z_t - \mathbf{H}\hat{\mathbf{x}}_{t|t-1}\right),\\
+    \mathbf{P}_{t|t} &= \left(\mathbf{I} - \mathbf{K}_t\mathbf{H}\right)\mathbf{P}_{t|t-1}.
+\end{aligned}
+    \label{eq:kf_update}
 \end{equation}
-
+The first feature, \texttt{AT\_CODKSp1}, is the filtered level at the end of the historical window:
 \begin{equation}
-    \mathbf{P}_{t|t} = \left(\mathbf{I} - \mathbf{K}_t\,\mathbf{H}\right)\mathbf{P}_{t|t-1}
-    \label{eq:kf_update_cov}
-\end{equation}
-
-where $\mathbf{K}_t$ is the Kalman gain matrix; $\hat{\mathbf{x}}_{t|t}$ is the posterior state estimate; $\mathbf{P}_{t|t}$ is the updated error covariance; and $\mathbf{I}$ is the $2\!\times\!2$ identity matrix. The first engineered feature, referred to in the dataset as \texttt{AT\_CODKSp1}, is denoted mathematically as $f^{(1)}_t$ and defined as the filtered COD level from the previous time step:
-
-\begin{equation}
-    f^{(1)}_t \;=\; \hat{\mu}_{t-1|t-1} \;=\; \mathbf{e}_1^\top\,\hat{\mathbf{x}}_{t-1|t-1}
+    f^{(1)}_t = \hat{\mu}_{t-1|t-1} = \mathbf{e}_1^\top\,\hat{\mathbf{x}}_{t-1|t-1},
     \label{eq:ksp1}
 \end{equation}
+where $\mathbf{e}_1 = [1,\;0]^\top$. Because the filter at step $t$ is run on $\{z_1,\ldots,z_{t-1}\}$ only, $f^{(1)}_t$ contains no same-day or future information.
 
-where $f^{(1)}_t$ is the first Kalman-derived feature at time $t$, and $\mathbf{e}_1 = [1,\;0]^\top$ is the first standard basis vector. The one-step lag arises from the pipeline implementation: at each step $t$, the Kalman filter is applied to the strictly historical window $\{z_1,\ldots,z_{t-1}\}$, and the last filtered state $\hat{\mathbf{x}}_{t-1|t-1}$ is recorded as the feature for observation $t$. This ensures $f^{(1)}_t$ contains no same-time or future information.
-
-\textbf{Part 2: ARIMA Forecasting of the Smoothed Series.}
-The second engineered feature \texttt{AT\_CODKSp2} was generated by applying an ARIMA model to the Kalman-smoothed series. The smoothed series $\{\tilde{\mu}_\tau\}_{\tau=1}^{t}$, obtained from the Rauch--Tung--Striebel backward smoothing pass on the same expanding window, provides a noise-reduced signal that improves ARIMA stationarity assessment and order selection. An ARIMA$(p,\,d,\,q)$ model is defined by
-
+\textbf{ARIMA feature.} The second feature, \texttt{AT\_CODKSp2}, is an ARIMA forecast~\cite{box2015} of the Rauch--Tung--Striebel smoothed series~\cite{rts1965} $\{\tilde{\mu}_\tau\}$ computed on the same window. Smoothing reduces observation noise before order selection. The model is
 \begin{equation}
-    \phi(B)\,(1-B)^d\,\tilde{\mu}_t = \theta(B)\,\varepsilon_t
+    \phi(B)\,(1-B)^d\,\tilde{\mu}_t = \theta(B)\,\varepsilon_t,
     \label{eq:arima}
 \end{equation}
-
-where $B$ is the backshift operator such that $B^k\tilde{\mu}_t = \tilde{\mu}_{t-k}$; $(1-B)^d$ denotes $d$-fold differencing to induce stationarity; $\phi(B) = 1 - \sum_{i=1}^{p}\phi_i\,B^i$ is the autoregressive polynomial of order $p$; $\theta(B) = 1 + \sum_{j=1}^{q}\theta_j\,B^j$ is the moving-average polynomial of order $q$; and $\varepsilon_t \sim \mathrm{WN}(0,\sigma^2)$ is a white noise process. The integer orders $(p,\,d,\,q)$ were determined automatically at each window step by minimising the Akaike Information Criterion (AIC) via \texttt{pmdarima}'s \texttt{auto\_arima} routine. The resulting one-step-ahead conditional expectation defines the second engineered feature, referred to in the dataset as \texttt{AT\_CODKSp2} and denoted mathematically as $f^{(2)}_t$:
-
+where $B$ is the backshift operator, $\phi$ and $\theta$ are the AR and MA polynomials of orders $p$ and $q$, and $\varepsilon_t$ is white noise. The orders $(p,d,q)$ were selected at every step by minimising the Akaike information criterion~\cite{akaike1974} with \texttt{pmdarima}'s \texttt{auto\_arima}~\cite{pmdarima, hyndman2008}. The feature is the one-step forecast
 \begin{equation}
-    f^{(2)}_t \;=\; \hat{\tilde{\mu}}_{t|t-1} \;=\; \mathbb{E}\!\left[\tilde{\mu}_{t} \mid \mathcal{F}_{t-1}\right]
+    f^{(2)}_t = \hat{\tilde{\mu}}_{t|t-1} = \mathbb{E}\!\left[\tilde{\mu}_{t} \mid \tilde{\mu}_1,\ldots,\tilde{\mu}_{t-1}\right].
     \label{eq:ksp2}
 \end{equation}
 
-where $f^{(2)}_t$ is the second ARIMA-derived feature at time $t$, and $\mathcal{F}_{t-1} = \sigma(\tilde{\mu}_1, \ldots, \tilde{\mu}_{t-1})$ is the filtration generated by the smoothed COD series up to time $t-1$. Consistent with the $f^{(1)}_t$ construction, the ARIMA model at step $t$ is fitted on the smoothed series derived from the strictly historical window $\{z_1,\ldots,z_{t-1}\}$, and \texttt{predict(n\_periods=1)} returns the one-step forecast of the smoothed COD \emph{at} time $t$, using only information available before $t$.
-
-\textbf{Part 3: Walk-Forward Expanding Window and Analytical Burn-In.}
-Both features were constructed under a walk-forward expanding-window protocol to prevent temporal data leakage. At each time step $t \in \{t_0,\, t_0\!+\!1,\, \ldots,\, T\}$, the complete pipeline --- Kalman EM fitting, filtered and smoothed state estimation, ARIMA order selection, and one-step forecast --- was executed exclusively on the strictly historical sub-series $\{z_1, \ldots, z_{t-1}\}$:
-
+\textbf{Walk-forward protocol.} At each day $t \geq t_0$ the whole pipeline (EM fitting, filtering, smoothing, ARIMA order selection and forecasting) was run on $\{z_1,\ldots,z_{t-1}\}$ only:
 \begin{equation}
-    \bigl(f^{(1)}_t,\; f^{(2)}_t\bigr) = \mathcal{P}\!\left(\{z_\tau\}_{\tau=1}^{t-1}\right)
+    \bigl(f^{(1)}_t,\; f^{(2)}_t\bigr) = \mathcal{P}\!\left(\{z_\tau\}_{\tau=1}^{t-1}\right).
     \label{eq:pipeline}
 \end{equation}
+The initialisation period was $t_0 = 20$ days, so that EM could reach stable noise estimates. The first 20 observations were discarded, leaving 963 rows. On these rows, $f^{(1)}$ and $f^{(2)}$ used directly as forecasts of \texttt{AT\_COD} reach $R^2$ of 0.828 and 0.801 respectively.
 
-where $\mathcal{P}(\cdot)$ denotes the complete feature-generation pipeline. The minimum initialisation period was set to $t_0 = 20$, reflecting the number of observations required for the Kalman EM algorithm to converge to stable noise covariance estimates. Consequently, the first 20 observations were discarded as an analytical burn-in period, yielding a finalised evaluation dataset of 963 strictly out-of-sample chronological observations.
+\subsection{Dataset Variants}
+\label{sec:variants}
 
-\subsection{Proposed Regression Architecture: Extra Trees}
+Four input sets were compared:
+\textbf{D1}, the 15 process variables only (983 rows);
+\textbf{D1b}, D1 plus the previous day's COD, \texttt{AT\_COD}$_{t-1}$ (982 rows);
+\textbf{D2}, D1 plus $f^{(1)}$ (963 rows); and
+\textbf{D3}, D1 plus $f^{(1)}$ and $f^{(2)}$ (963 rows).
+D1b serves as the simplest autoregressive reference against which the Kalman and ARIMA features are judged.
 
-% [To be filled]
+\subsection{Traditional Machine Learning}
 
-\subsection{Deep Learning Benchmark (Phase 3 LSTM Optimization)}
+Traditional models were trained with PyCaret~3.2~\cite{pycaret}, which screens 17 regression algorithms through a common interface. These include linear, kernel, nearest-neighbour, boosting and bagging families. Under PyCaret's default configuration, Extra Trees (extremely randomised trees)~\cite{geurts2006} was consistently among the best models and was selected as the primary learner. Extra Trees averages many unpruned decision trees whose split thresholds are drawn at random. It is fast, deterministic for a fixed seed, and robust on small tabular datasets~\cite{grinsztajn2022}. Its hyperparameters were tuned with PyCaret's default random search (10 iterations, maximising $R^2$). Linear regression, ridge regression and LightGBM were evaluated as additional reference models.
 
-% [To be filled]
+\subsection{Deep Learning Benchmark}
 
-\subsection{Experimental Setup and Evaluation Metrics}
+An LSTM network~\cite{hochreiter1997} was implemented in Keras/TensorFlow~\cite{chollet2015, abadi2016} to test whether a recurrent model could make better use of the temporal information. Inputs were the 17 D3 variables on day $t$ together with all 18 variables (including \texttt{AT\_COD}) on day $t-1$. The network therefore has access to the same information as D3 plus the lag-1 target. Inputs and target were scaled to $[0,1]$ with min--max scalers fitted on the training partition. The architecture is a single LSTM layer followed by one dense output neuron, trained with Adam~\cite{kingma2015} without shuffling.
 
-% [To be filled]
+Hyperparameters were searched with Optuna's tree-structured Parzen estimator~\cite{akiba2019}. The search covered lookback $n_{\text{in}} \in \{1,\ldots,7\}$, LSTM units $\in \{16,\ldots,128\}$, epochs $\in \{50,\ldots,150\}$, batch size $\in \{16,32,64\}$ and loss $\in \{\text{MSE},\text{MAE}\}$. Three independent studies with 30, 75 and 100 trials were run. The objective was $R^2$ on the holdout partition, so the Optuna scores are optimistic and are reported only to describe the search. The best configuration was then retrained with five different random seeds to measure its variability.
 
+\subsection{Experimental Setup and Evaluation}
+
+Every dataset variant was split chronologically. The first 90\% of rows were used for training (866 rows for D2/D3) and the last 10\% were held out (97 days, 11~September to 16~December~2025, for D2/D3). Model selection and tuning used only the training partition. Two internal validation schemes were compared: PyCaret's default shuffled 10-fold cross-validation, and forward-chaining time-series cross-validation (expanding window, no shuffling)~\cite{bergmeir2012, tashman2000}. Final models were refitted on the entire training partition and scored once on the holdout.
+
+Performance is reported as MAE, root mean squared error (RMSE), coefficient of determination ($R^2$) and mean absolute percentage error (MAPE). Every model is compared against four naive references on the D3 holdout window: the training mean; persistence ($\hat{y}_t = y_{t-1}$); and $f^{(1)}_t$ and $f^{(2)}_t$ used directly as forecasts. Training time is the wall-clock time of one final fit on a laptop CPU. All experiments are reproduced by a single script (\texttt{paper\_results.py}) with fixed random seeds.
+
+%======================================================================
 \section{Results and Discussion}
+%======================================================================
 
+\subsection{Validation Protocol and Temporal Leakage}
 
+Table~\ref{tab:protocol} compares internal validation scores with true holdout performance. On the raw sensor set D1, untuned Extra Trees achieved a shuffled 10-fold cross-validation $R^2$ of 0.905. On the chronological holdout the tuned model reached only $R^2 = 0.190$ (MAE 6.12~mg/L). The linear models collapsed completely: linear regression scored $R^2=-7.23$ and ridge regression $-8.19$, despite cross-validation scores of 0.24. When folds are shuffled, every validation day has training neighbours a day or two either side. Because COD is strongly autocorrelated, the model can interpolate between those neighbours instead of forecasting. The cross-validation score therefore measures interpolation, not prediction.
+
+Time-series cross-validation removes the inflation. On D1 it produced $R^2=-1.38$, correctly signalling that the sensors alone have no usable predictive power. For the autoregressive variants, time-series cross-validation gave $R^2$ near zero even though the holdout $R^2$ exceeded 0.9. In MAE terms the cross-validation folds were about twice as hard as the holdout (e.g., 3.04 vs.\ 1.65~mg/L for D3). The early training period contains larger excursions, such as an October~2023 episode that reached 128~mg/L. These are much harder to forecast than the comparatively calm 97-day holdout, so the single holdout score should be read as an optimistic estimate.
+
+\begin{table}[t]
+\caption{Extra Trees $R^2$ under different validation protocols (tuned model; holdout = chronological last 10\%)}
+\label{tab:protocol}
+\centering
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{Shuffled 10-fold} & \multicolumn{2}{c}{Time-series CV} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Dataset & CV & Holdout & CV & Holdout \\
+\midrule
+D1 Raw sensors      & 0.764 & 0.190 & $-1.383$ & 0.019 \\
+D1b + Lag-1         & 0.864 & 0.948 & 0.055 & 0.952 \\
+D2 + Kalman         & 0.837 & 0.931 & $-0.180$ & 0.909 \\
+D3 + Kalman+ARIMA   & 0.844 & \textbf{0.955} & $-0.016$ & 0.941 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Feature Engineering Ablation}
+
+Table~\ref{tab:ablation} and Fig.~\ref{fig:progression} show holdout performance for each input set. Adding any autoregressive information transformed the problem. MAE fell from 6.12 to between 1.36 and 1.75~mg/L, and $R^2$ rose from 0.19 to above 0.93 for every learner. The Extra Trees feature importances confirm where the signal lies. In D3, $f^{(2)}$ and $f^{(1)}$ together account for 92.4\% of total importance, and all 15 sensors combined for only 7.6\%. In D1b, the lag-1 term alone accounts for 87.4\%.
+
+The ranking among the autoregressive variants is informative. The single Kalman feature (D2) performed \emph{worse} than the plain lag-1 term (D1b): Extra Trees MAE was 1.75 vs.\ 1.41~mg/L. The filtered level $\hat{\mu}_{t-1|t-1}$ is a smoothed version of yesterday's COD, and smoothing discards day-to-day changes that persist into day $t$. Adding the ARIMA forecast (D3) recovered this loss and gave the best Extra Trees result (MAE 1.36~mg/L, $R^2=0.955$). The improvement over D1b is small (0.05~mg/L), however, and Table~\ref{tab:protocol} shows that it is not stable across validation protocols.
+
+\begin{table}[t]
+\caption{Holdout performance by input set. Extra Trees: all metrics; LR and LightGBM: $R^2$ only}
+\label{tab:ablation}
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{4}{c}{Extra Trees} & LR & LGBM \\
+\cmidrule(lr){2-5}
+Dataset & MAE & RMSE & $R^2$ & MAPE & $R^2$ & $R^2$ \\
+\midrule
+D1  & 6.120 & 8.147 & 0.190 & 0.141 & $-7.225$ & $-0.041$ \\
+D1b & 1.410 & 2.056 & 0.948 & 0.029 & 0.926 & 0.930 \\
+D2  & 1.753 & 2.393 & 0.931 & 0.037 & 0.919 & 0.918 \\
+D3  & \textbf{1.365} & \textbf{1.937} & \textbf{0.955} & \textbf{0.028} & 0.927 & 0.943 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{fig_feature_engineering_progression.png}
+    \caption{Extra Trees holdout MAE for each input set. The dashed line marks the naive persistence forecast ($\hat{y}_t=y_{t-1}$).}
+    \label{fig:progression}
+\end{figure}
+
+\subsection{Comparison with Naive Baselines}
+
+Table~\ref{tab:baselines} places the trained models alongside naive forecasts on the identical 97-day D3 holdout. Persistence achieved MAE 1.38~mg/L and $R^2=0.955$, practically indistinguishable from the best Extra Trees model (MAE 1.36~mg/L). The ARIMA feature $f^{(2)}$, used directly as the forecast, was marginally better still (MAE 1.36~mg/L, $R^2=0.957$).
+
+This result is central to interpreting the study. The high $R^2$ values do not show that the models have learned process relationships from the sensors. They show that COD on this plant is highly persistent from one day to the next. All the trained models effectively reproduce a persistence-type forecast, and the 15 sensors add almost nothing to it. Any claim of soft-sensor skill on such data must therefore be stated relative to persistence. Without that comparison, a high $R^2$ is uninformative.
+
+\begin{table}[t]
+\caption{Holdout performance on the 97-day D3 test window, with single-fit training time}
+\label{tab:baselines}
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}
+\toprule
+Model & MAE & RMSE & $R^2$ & Time (s) \\
+\midrule
+Training mean                  & 7.963 & 9.114 & $-0.000$ & -- \\
+Persistence ($y_{t-1}$)        & 1.381 & 1.934 & 0.955 & -- \\
+$f^{(1)}$ (Kalman) as forecast & 1.571 & 2.208 & 0.941 & -- \\
+$f^{(2)}$ (ARIMA) as forecast  & \textbf{1.363} & \textbf{1.884} & \textbf{0.957} & -- \\
+\midrule
+Extra Trees (D3)               & 1.365 & 1.937 & 0.955 & 0.35 \\
+LightGBM (D3)                  & 1.685 & 2.177 & 0.943 & 0.66 \\
+Ridge (D3)                     & 1.899 & 2.458 & 0.927 & 0.32 \\
+LSTM, seed 42                  & 1.586 & 2.280 & 0.937 & 12.1 \\
+LSTM, 5 seeds (mean)           & 2.031 & 2.630 & 0.914 & 8.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Deep Learning versus Traditional Machine Learning}
+
+Table~\ref{tab:optuna} summarises the three Optuna studies. All three selected a lookback of $n_{\text{in}}=1$, a batch size of 32 and the MAE loss. The best search score was $R^2=0.946$ (89 units, 115 epochs). Because the search optimised holdout $R^2$ directly, these scores are upper bounds rather than unbiased estimates. The consistent choice of $n_{\text{in}}=1$ is itself telling. With a single time step, the recurrent layer cannot exploit sequence memory and reduces to a nonlinear one-step mapping. Given the engineered features and the lag-1 target, a longer history brought no benefit.
+
+\begin{table}[t]
+\caption{LSTM hyperparameter search (three independent Optuna studies). The score is the best holdout $R^2$ found and is optimistically biased}
+\label{tab:optuna}
+\centering
+\begin{tabular}{ccccccc}
+\toprule
+Trials & $n_\text{in}$ & Units & Epochs & Batch & Loss & Best $R^2$ \\
+\midrule
+30  & 1 & 70 & 112 & 32 & MAE & 0.937 \\
+75  & 1 & 89 & 115 & 32 & MAE & 0.946 \\
+100 & 1 & 19 & 130 & 32 & MAE & 0.946 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Retraining the best configuration with five random seeds (42, 0, 1, 2, 3) gave holdout $R^2$ between 0.874 and 0.950 (mean $0.914 \pm 0.032$) and MAE between 1.46 and 2.70~mg/L (mean 2.03). The spread caused by the seed alone exceeds the entire gap between Extra Trees and persistence. Even seed~42 gave $R^2=0.931$ in the original run and 0.937 on re-execution, a difference caused by nondeterministic floating-point operations. Extra Trees, by contrast, reproduces its holdout result exactly for a fixed seed. Fig.~\ref{fig:faceoff} compares the predictions of the two models.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.9\linewidth]{fig_champion_faceoff.png}
+    \caption{Actual versus predicted \texttt{AT\_COD} on the 97-day holdout for Extra Trees (D3) and the original seed-42 LSTM run.}
+    \label{fig:faceoff}
+\end{figure}
+
+Training cost points the same way. A single Extra Trees fit took about 0.35~s, against 6--12~s for the LSTM on the same CPU, roughly 20 times longer. The Optuna search multiplied this by the number of trials. For a daily soft sensor that must be retrained as the plant drifts, the simpler model is more accurate on average, fully reproducible and far cheaper. This agrees with broader evidence that tree ensembles remain strong on small tabular problems~\cite{grinsztajn2022}.
+
+\subsection{Limitations}
+
+The study uses one plant and a single 97-day holdout, and the noise-perturbed data are a proxy for the raw measurements. Time-series cross-validation suggests that the holdout period is easier than earlier periods, so absolute accuracies are likely optimistic. The LSTM search used the holdout as its objective. No confidence intervals or formal forecast-comparison tests are reported, and the differences among the top models (about 0.02~mg/L in MAE) are well within the noise of a 97-sample evaluation. Finally, only a one-day horizon was studied. At the six-day horizon that matches the hydraulic retention time~\cite{liu2024}, persistence is expected to be much weaker, and the process sensors may become genuinely informative.
+
+%======================================================================
 \section{Conclusion}
+%======================================================================
 
-\section{References}
+This paper benchmarked target-derived temporal features and model architectures for daily aeration-tank COD prediction on a small industrial dataset. Three conclusions follow.
 
-Takuya Akiba, Shotaro Sano, Toshihiko Yanase, Takeru Ohta, and Masanori Koyama. 2019.
-	Optuna: A Next-generation Hyperparameter Optimization Framework. In KDD.
+First, validation must respect time. Shuffled cross-validation reported $R^2=0.905$ for a model whose true holdout $R^2$ was 0.190. Chronological holdouts or forward-chaining cross-validation should be the minimum standard for wastewater soft sensors.
 
+Second, when the process sensors correlate weakly with the target, features derived from the target's own history are what make prediction possible. Kalman filtering combined with ARIMA forecasting of the smoothed series is an effective, leakage-safe way to build them, and it raised Extra Trees holdout $R^2$ from 0.19 to 0.955. A plain lag-1 feature captured most of this gain, and a single Kalman-filtered level performed slightly worse than the lag. At the one-day horizon, the most accurate models were no better than persistence. Naive baselines should therefore always be reported alongside learned models.
 
-%\begin{itemize}
-%    \item \textbf{The Story:} Feature engineering (like writing Kalman filter code) takes a lot of human effort. What if we used an AI that naturally understands time all by itself (raw data fed directly into an LSTM neural network)?
-%    \item \textbf{The Evidence:} You introduce \textbf{LSTM (Deep Learning)}. Because LSTM has literal ``memory cells'' built into its code, you test whether it can beat your meticulously engineered PLS model.
-%    \item \textbf{The Grand Finale:} You present the final comparison. Did human math (Kalman + PLS) beat the deep learning method (LSTM), which is the ultimate "Rolling Modeling Approach."
-%\end{itemize}
+Third, deep learning did not pay off on this small dataset. The Optuna-tuned LSTM was less accurate on average than Extra Trees, varied strongly with the random seed and trained about 20 times more slowly. A tree ensemble with engineered temporal features is the more practical choice.
+
+Future work will extend the comparison to multi-day horizons aligned with the hydraulic retention time and apply moving-time-window (rolling) retraining as in~\cite{liu2024}. It will also nest hyperparameter search inside time-series cross-validation, add formal forecast-comparison tests, and predict the change in COD instead of its level, so that the contribution of the process sensors can be isolated.
+
+%======================================================================
+\begin{thebibliography}{99}
+%======================================================================
+
+\bibitem{gernaey2004}
+K.~V. Gernaey, M.~C.~M. van Loosdrecht, M.~Henze, M.~Lind, and S.~B. J{\o}rgensen, ``Activated sludge wastewater treatment plant modelling and simulation: state of the art,'' \emph{Environ. Model. Softw.}, vol.~19, no.~9, pp.~763--783, 2004.
+
+\bibitem{kadlec2009}
+P.~Kadlec, B.~Gabrys, and S.~Strandt, ``Data-driven soft sensors in the process industry,'' \emph{Comput. Chem. Eng.}, vol.~33, no.~4, pp.~795--814, 2009.
+
+\bibitem{newhart2019}
+K.~B. Newhart, R.~W. Holloway, A.~S. Hering, and T.~Y. Cath, ``Data-driven performance analyses of wastewater treatment plants: A review,'' \emph{Water Res.}, vol.~157, pp.~498--513, 2019.
+
+\bibitem{elrawy2021}
+M.~El-Rawy, M.~K. Abd-Ellah, H.~Fathi, and A.~K.~A. Ahmed, ``Forecasting effluent and performance of wastewater treatment plant using different machine learning techniques,'' \emph{J. Water Process Eng.}, vol.~44, p.~102380, 2021.
+
+\bibitem{wang2021}
+D.~Wang, S.~Thun{\'e}ll, U.~Lindberg, L.~Jiang, J.~Trygg, M.~Tysklind, and N.~Souihi, ``A machine learning framework to improve effluent quality control in wastewater treatment plants,'' \emph{Sci. Total Environ.}, vol.~784, p.~147138, 2021.
+
+\bibitem{liu2024}
+H.-I. Liu, K.~F.-R. Liu, and S.-H. Chen, ``Hybrid soft sensing model for accurate COD and DO prediction: Integrating PLS regression and time-series forecasting with Kalman filtering,'' in \emph{Proc. 2024 IEEE 16th Int. Conf. Humanoid, Nanotechnology, Information Technology, Communication and Control, Environment, and Management (HNICEM)}, Baguio, Philippines, 2024, pp.~1--6, doi: \href{https://doi.org/10.1109/HNICEM64917.2024.11258650}{10.1109/HNICEM64917.2024.11258650}.
+
+\bibitem{obrien2007}
+R.~M. O'Brien, ``A caution regarding rules of thumb for variance inflation factors,'' \emph{Qual. Quant.}, vol.~41, no.~5, pp.~673--690, 2007.
+
+\bibitem{kalman1960}
+R.~E. Kalman, ``A new approach to linear filtering and prediction problems,'' \emph{J. Basic Eng.}, vol.~82, no.~1, pp.~35--45, 1960.
+
+\bibitem{shumway1982}
+R.~H. Shumway and D.~S. Stoffer, ``An approach to time series smoothing and forecasting using the EM algorithm,'' \emph{J. Time Ser. Anal.}, vol.~3, no.~4, pp.~253--264, 1982.
+
+\bibitem{pykalman}
+D.~Duckworth, \emph{pykalman}. GitHub, 2012. [Online]. Available: \url{https://github.com/pykalman/pykalman}
+
+\bibitem{rts1965}
+H.~E. Rauch, F.~Tung, and C.~T. Striebel, ``Maximum likelihood estimates of linear dynamic systems,'' \emph{AIAA J.}, vol.~3, no.~8, pp.~1445--1450, 1965.
+
+\bibitem{box2015}
+G.~E.~P. Box, G.~M. Jenkins, G.~C. Reinsel, and G.~M. Ljung, \emph{Time Series Analysis: Forecasting and Control}, 5th~ed. Hoboken, NJ, USA: Wiley, 2015.
+
+\bibitem{akaike1974}
+H.~Akaike, ``A new look at the statistical model identification,'' \emph{IEEE Trans. Autom. Control}, vol.~19, no.~6, pp.~716--723, 1974.
+
+\bibitem{pmdarima}
+T.~G. Smith, \emph{pmdarima}, version 2.0.4. GitHub, 2017. [Online]. Available: \url{https://github.com/alkaline-ml/pmdarima}
+
+\bibitem{hyndman2008}
+R.~J. Hyndman and Y.~Khandakar, ``Automatic time series forecasting: The forecast package for R,'' \emph{J. Stat. Softw.}, vol.~27, no.~3, pp.~1--22, 2008.
+
+\bibitem{pycaret}
+M.~Ali, \emph{PyCaret}, version 3.2.0. GitHub, 2020. [Online]. Available: \url{https://github.com/pycaret/pycaret}
+
+\bibitem{geurts2006}
+P.~Geurts, D.~Ernst, and L.~Wehenkel, ``Extremely randomized trees,'' \emph{Mach. Learn.}, vol.~63, no.~1, pp.~3--42, 2006.
+
+\bibitem{grinsztajn2022}
+L.~Grinsztajn, E.~Oyallon, and G.~Varoquaux, ``Why do tree-based models still outperform deep learning on typical tabular data?'' in \emph{Proc. NeurIPS Datasets and Benchmarks Track}, 2022.
+
+\bibitem{hochreiter1997}
+S.~Hochreiter and J.~Schmidhuber, ``Long short-term memory,'' \emph{Neural Comput.}, vol.~9, no.~8, pp.~1735--1780, 1997.
+
+\bibitem{chollet2015}
+F.~Chollet \emph{et~al.}, \emph{Keras}, 2015. [Online]. Available: \url{https://keras.io}
+
+\bibitem{abadi2016}
+M.~Abadi \emph{et~al.}, ``TensorFlow: A system for large-scale machine learning,'' in \emph{Proc. 12th USENIX Symp. Operating Systems Design and Implementation (OSDI)}, 2016, pp.~265--283.
+
+\bibitem{kingma2015}
+D.~P. Kingma and J.~Ba, ``Adam: A method for stochastic optimization,'' in \emph{Proc. Int. Conf. Learn. Represent. (ICLR)}, 2015.
+
+\bibitem{akiba2019}
+T.~Akiba, S.~Sano, T.~Yanase, T.~Ohta, and M.~Koyama, ``Optuna: A next-generation hyperparameter optimization framework,'' in \emph{Proc. 25th ACM SIGKDD Int. Conf. Knowl. Discov. Data Min.}, 2019, pp.~2623--2631.
+
+\bibitem{bergmeir2012}
+C.~Bergmeir and J.~M. Ben{\'i}tez, ``On the use of cross-validation for time series predictor evaluation,'' \emph{Inf. Sci.}, vol.~191, pp.~192--213, 2012.
+
+\bibitem{tashman2000}
+L.~J. Tashman, ``Out-of-sample tests of forecasting accuracy: An analysis and review,'' \emph{Int. J. Forecast.}, vol.~16, no.~4, pp.~437--450, 2000.
+
+\end{thebibliography}
+
 \end{document}

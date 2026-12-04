@@ -1,8 +1,8 @@
 # wasteWater_lstm — Pre-trained LSTM Pipeline
 
 Predicts **AT_COD** (Aeration Tank Chemical Oxygen Demand) for wastewater discharge compliance monitoring.  
-Trained on Kalman-smoothed + ARIMA-imputed sensor data (962 daily records, 90/10 chronological split).  
-Best unseen R² achieved: **0.9462** (75-trial Optuna search).
+Trained on 15 process variables plus two leakage-free features derived from past AT_COD (Kalman filter + ARIMA) (865 training days; tested on the last 97 days, chronological 90/10 split).  
+Holdout result of the saved seed-42 model: **R² 0.931, MAE 1.84 mg/L**. The best Optuna trial reached R² 0.946, but that search was scored on the test days, so it is optimistic. Across five random seeds the same configuration scored R² 0.874–0.950.
 
 ---
 
@@ -42,18 +42,18 @@ joblib
 | 4 | `AT_Temp` | Aeration tank temperature |
 | 5 | `AT_Aeration_Rate` | Aeration rate |
 | 6 | `AT_Conductivity` | Conductivity in aeration tank |
-| 7 | `ET_Phenol` | Effluent phenol concentration |
-| 8 | `ET_OP` | Effluent orthophosphate |
-| 9 | `ET_NH₄-N` | Effluent ammonium nitrogen |
-| 10 | `ET_pH` | Effluent pH |
-| 11 | `PWT_COD` | Pre-WAO tank COD |
-| 12 | `PostWAO_COD` | Post-WAO tank COD |
-| 13 | `PWT_Flow` | Pre-WAO tank flow |
-| 14 | `WAO_Flow` | WAO unit flow |
-| 15 | `BM_ratio` | Biomass ratio |
-| 16 | `AT_CODKSp1` | Kalman-smoothed AT_COD lag feature 1 |
-| 17 | `AT_CODKSp2` | Kalman-smoothed AT_COD lag feature 2 |
-| 18 | `AT_COD` | **Target — must be the last column.** Fill with `0` if unknown. |
+| 7 | `ET_Phenol` | Equalization tank phenol |
+| 8 | `ET_OP` | Equalization tank orthophosphate |
+| 9 | `ET_NH₄-N` | Equalization tank ammonia nitrogen |
+| 10 | `ET_pH` | Equalization tank pH |
+| 11 | `PWT_COD` | Process wastewater tank (PWT) COD |
+| 12 | `PostWAO_COD` | COD after wet air oxidation (WAO) |
+| 13 | `PWT_Flow` | Process wastewater tank direct flow |
+| 14 | `WAO_Flow` | Wet air oxidation process flow |
+| 15 | `BM_ratio` | Beneficial microbial ratio (swimming + stalked ciliates + rotifers / all microbes) |
+| 16 | `AT_CODKSp1` | Kalman-filtered AT_COD level from data up to the previous day |
+| 17 | `AT_CODKSp2` | ARIMA one-day-ahead forecast of the Kalman-smoothed AT_COD series |
+| 18 | `AT_COD` | **Target — must be the last column.** The model also uses the *previous* day's AT_COD as an input, so every row except the one being predicted needs its real value. Only the last (target) row may be `0`. |
 
 > **Note:** The pipeline uses a lag window of 1 day (`n_in=1`), so it needs at least **2 rows** to produce a prediction. The first row is always dropped during windowing.
 
@@ -116,4 +116,4 @@ The `predict()` call returns a DataFrame with two columns:
 | Loss function | MAE |
 | Lag window (`n_in`) | 1 day |
 | Train / Test split | 90 / 10 (chronological) |
-| Unseen R² | 0.9462 |
+| Holdout R² / MAE (seed 42) | 0.931 / 1.84 mg/L |

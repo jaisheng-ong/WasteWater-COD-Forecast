@@ -1,8 +1,10 @@
 # wasteWater_model — Pre-trained Extra Trees Pipeline (PyCaret)
 
 Predicts **AT_COD** (Aeration Tank Chemical Oxygen Demand) for wastewater discharge compliance monitoring.  
-Trained on Kalman-smoothed + ARIMA-imputed sensor data (866 daily records, 90/10 chronological split).  
-Best unseen R² achieved: **0.9548** (tuned Extra Trees Regressor via PyCaret).
+Trained on 15 process variables plus two leakage-free features derived from past AT_COD (Kalman filter + ARIMA) (866 training days; tested on the last 97 days, chronological 90/10 split).  
+Holdout result: **R² 0.9548, MAE 1.36 mg/L** (tuned Extra Trees via PyCaret).
+
+> **Read with the paper:** on the same 97 test days, simply predicting yesterday's COD scores R² 0.955 (MAE 1.38 mg/L). This model is about as accurate as that naive forecast, not better. See the paper for details.
 
 ---
 
@@ -38,19 +40,19 @@ pandas
 | 5 | `AT_Temp` | Aeration tank temperature |
 | 6 | `AT_Aeration_Rate` | Aeration rate |
 | 7 | `AT_Conductivity` | Conductivity in aeration tank |
-| 8 | `ET_Phenol` | Effluent phenol concentration |
-| 9 | `ET_OP` | Effluent orthophosphate |
-| 10 | `ET_NH₄-N` | Effluent ammonium nitrogen |
-| 11 | `ET_pH` | Effluent pH |
-| 12 | `PWT_COD` | Pre-WAO tank COD |
-| 13 | `PostWAO_COD` | Post-WAO tank COD |
-| 14 | `PWT_Flow` | Pre-WAO tank flow |
-| 15 | `WAO_Flow` | WAO unit flow |
-| 16 | `BM_ratio` | Biomass ratio |
-| 17 | `AT_CODKSp1` | Kalman-filter smoothed AT_COD prediction (step 1) |
-| 18 | `AT_CODKSp2` | Kalman-filter smoothed AT_COD prediction (step 2) |
+| 8 | `ET_Phenol` | Equalization tank phenol |
+| 9 | `ET_OP` | Equalization tank orthophosphate |
+| 10 | `ET_NH₄-N` | Equalization tank ammonia nitrogen |
+| 11 | `ET_pH` | Equalization tank pH |
+| 12 | `PWT_COD` | Process wastewater tank (PWT) COD |
+| 13 | `PostWAO_COD` | COD after wet air oxidation (WAO) |
+| 14 | `PWT_Flow` | Process wastewater tank direct flow |
+| 15 | `WAO_Flow` | Wet air oxidation process flow |
+| 16 | `BM_ratio` | Beneficial microbial ratio (swimming + stalked ciliates + rotifers / all microbes) |
+| 17 | `AT_CODKSp1` | Kalman-filtered AT_COD level from data up to the previous day |
+| 18 | `AT_CODKSp2` | ARIMA one-day-ahead forecast of the Kalman-smoothed AT_COD series |
 
-> **Note on `AT_CODKSp1` / `AT_CODKSp2`:** These are pre-computed Kalman-filter predictions of AT_COD used as engineered features. They must be generated from your AT_COD time series using the same Kalman + ARIMA pipeline before calling `predict_model`.
+> **Note on `AT_CODKSp1` / `AT_CODKSp2`:** These are computed from past AT_COD values only (walk-forward Kalman filter and ARIMA, see paper Section II-C) used as engineered features. They must be generated from your AT_COD time series using the same Kalman + ARIMA pipeline before calling `predict_model`.
 
 > **Note on `AT_COD`:** This is the target variable. You can include it (for evaluation/metric reporting) or leave it out entirely (for blind real-world prediction) — PyCaret handles both cases automatically.
 
@@ -99,8 +101,8 @@ All original columns (including `AT_COD` if provided) are preserved as-is.
 |---|---|
 | Algorithm | Extra Trees Regressor |
 | Optimization | PyCaret `tune_model` (random search) |
-| PyCaret preprocessing | Mean imputation, standardisation |
+| PyCaret preprocessing | PyCaret 3.2.0 defaults (mean imputation; no scaling) |
 | Train / Test split | 90 / 10 (chronological) |
-| Input features | 17 (16 sensor readings + 2 Kalman features) |
+| Input features | 17 (15 process variables + 2 derived COD features) |
 | Target | AT_COD |
-| Unseen R² | 0.9548 |
+| Holdout R² / MAE | 0.9548 / 1.36 mg/L |
