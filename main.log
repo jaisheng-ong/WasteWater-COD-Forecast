@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.10.1)  16 DEC 2026 21:24
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.10.1)  16 DEC 2026 23:50
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -803,21 +803,32 @@ Package pdftex.def Info: assets/fig_champion_faceoff.png  used on input line 40
 2.
 (pdftex.def)             Requested size: 226.79846pt x 244.70093pt.
  [5 <./assets/fig_champion_faceoff.png>]
-Underfull \hbox (badness 1755) in paragraph at lines 447--448
-[]\OT1/ptm/m/n/8 H.-I. Liu, K. F.-R. Liu, and S.-H. Chen, ``Hy-brid soft sens-i
-ng
+Underfull \hbox (badness 4353) in paragraph at lines 438--439
+[]\OT1/ptm/m/n/8 K. B. Newhart, R. W. Hol-loway, A. S. Her-ing, and T. Y.
  []
 
 
-Underfull \hbox (badness 1383) in paragraph at lines 447--448
-\OT1/ptm/m/it/8 2024 IEEE 16th Int. Conf. Hu-manoid, Nan-otech-nol-ogy, In-for-
-ma-
+Underfull \hbox (badness 1635) in paragraph at lines 438--439
+\OT1/ptm/m/n/8 Cath, ``Data-driven per-for-mance anal-y-ses of wastew-a-ter tre
+at-ment
  []
 
 
-Underfull \hbox (badness 2913) in paragraph at lines 447--448
-\OT1/ptm/m/it/8 tion Tech-nol-ogy, Com-mu-ni-ca-tion and Con-trol, En-vi-ron-me
-nt, and
+Underfull \hbox (badness 1546) in paragraph at lines 447--448
+\OT1/ptm/m/n/8 gres-sion and Time-Series Fore-cast-ing with Kalman Fil-ter-ing'
+', in
+ []
+
+
+Underfull \hbox (badness 1817) in paragraph at lines 486--487
+[]\OT1/ptm/m/n/8 S. Hochre-iter and J. Schmid-hu-ber, ``Long Short-Term Mem-ory
+'',
+ []
+
+
+Underfull \hbox (badness 6995) in paragraph at lines 486--487
+\OT1/ptm/m/it/8 Neu-ral Com-put.\OT1/ptm/m/n/8 , vol. 9, no. 8, pp. 1735--1780,
+ 1997, doi:
  []
 
 
@@ -870,10 +881,10 @@ urw/times/utmb8a.pfb></opt/texlive/texdir/texmf-dist/fonts/type1/urw/times/utmb
 i8a.pfb></opt/texlive/texdir/texmf-dist/fonts/type1/urw/times/utmr8a.pfb></opt/
 texlive/texdir/texmf-dist/fonts/type1/urw/times/utmri8a.pfb></opt/texlive/texdi
 r/texmf-dist/fonts/type1/urw/zapfding/uzdr.pfb>
-Output written on main.pdf (6 pages, 552608 bytes).
+Output written on main.pdf (6 pages, 553980 bytes).
 PDF statistics:
- 342 PDF objects out of 1000 (max. 8388607)
- 277 compressed objects within 3 object streams
+ 361 PDF objects out of 1000 (max. 8388607)
+ 296 compressed objects within 3 object streams
  66 named destinations out of 1000 (max. 500000)
  159 words of extra memory for PDF output out of 10000 (max. 10000000)
 
