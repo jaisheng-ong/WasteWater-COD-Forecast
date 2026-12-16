@@ -25,29 +25,6 @@ This repository contains the paper source and the two trained models from the st
 
 The plant data are confidential and are not included. The models need the 15 process variables plus the two derived COD features described in the paper (Section II-C) and in each model folder's README.
 
-## How to cite
-
-If you use this paper, its figures or the models, you must cite:
-
-```
-J. S. Ong, "Temporal Feature Engineering versus Deep Learning for Soft Sensing of
-Aeration-Tank COD: A Leakage-Controlled Benchmark on Industrial Wastewater Data,"
-preprint, 2026. [Online]. Available: https://github.com/jaisheng-ong/WasteWater-COD-Forecast
-```
-
-```bibtex
-@unpublished{ong2026codsoftsensor,
-  author = {Ong, Jai Sheng},
-  title  = {Temporal Feature Engineering versus Deep Learning for Soft Sensing of
-            Aeration-Tank {COD}: A Leakage-Controlled Benchmark on Industrial Wastewater Data},
-  note   = {Preprint},
-  year   = {2026},
-  url    = {https://github.com/jaisheng-ong/WasteWater-COD-Forecast}
-}
-```
-
-GitHub's **"Cite this repository"** button (from [`CITATION.cff`](CITATION.cff)) gives the same citation.
-
 ## License
 
 © 2026 Ong Jai Sheng. Licensed under [CC BY-NC-ND 4.0](LICENSE). You may share this work unchanged, for non-commercial purposes, **with citation**. Commercial use and distributing modified versions require the author's written permission.
