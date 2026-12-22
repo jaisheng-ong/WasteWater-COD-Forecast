@@ -1,5 +1,5 @@
 # Fdb version 4
-["pdflatex"] 1797613372.81485 "main.tex" "main.pdf" "main" 1797613373.67772 0
+["pdflatex"] 1797958183.21849 "main.tex" "main.pdf" "main" 1797958184.2734 0
   "/opt/texlive/texdir/texmf-dist/fonts/enc/dvips/base/8r.enc" 1165713224 4850 80dc9bab7f31fb78a000ccfed0e27cab ""
   "/opt/texlive/texdir/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/opt/texlive/texdir/texmf-dist/fonts/tfm/adobe/courier/pcrr7t.tfm" 1136768653 960 379cc0019370a9e0208a0a3f949f847a ""
@@ -193,11 +193,11 @@
   "/opt/texlive/texdir/texmf-var/fonts/map/pdftex/updmap/pdftex.map" 1790873945 5609345 1b2b3adc34073d267b8a5f51210ec97d ""
   "/opt/texlive/texdir/texmf-var/web2c/pdftex/pdflatex.fmt" 1790873998 3668356 0ddcaf1aa60edaf799737828f6537715 ""
   "/opt/texlive/texdir/texmf.cnf" 1790873936 555 bd60ff59e4d560b42d96b004436f91d3 ""
-  "assets/fig_champion_faceoff.png" 1797613308.68067 267909 e3b12d90340309358e0b68262230da10 ""
-  "assets/fig_feature_engineering_progression.png" 1797613308.68167 57504 115291735570cb8718c5af23c2f244a5 ""
-  "main.aux" 1797613373.57213 7626 3f14eb220b8d0bd16bfa3c7446644272 "pdflatex"
-  "main.out" 1797613373.57313 3051 968c30a5bcb5d9514188e8cef4469f2b "pdflatex"
-  "main.tex" 1797613308.68167 39620 581d75d29975c04cd68e19291614de29 ""
+  "assets/fig_champion_faceoff.png" 1797958123.19995 267909 e3b12d90340309358e0b68262230da10 ""
+  "assets/fig_feature_engineering_progression.png" 1797958123.19995 57504 115291735570cb8718c5af23c2f244a5 ""
+  "main.aux" 1797958184.15224 7626 3f14eb220b8d0bd16bfa3c7446644272 "pdflatex"
+  "main.out" 1797958184.15324 3051 968c30a5bcb5d9514188e8cef4469f2b "pdflatex"
+  "main.tex" 1797958123.19995 39620 581d75d29975c04cd68e19291614de29 ""
   (generated)
   "main.aux"
   "main.log"

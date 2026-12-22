@@ -25,6 +25,8 @@ This repository contains the paper source and the two trained models from the st
 
 The plant data are confidential and are not included. The models need the 15 process variables plus the two derived COD features described in the paper (Section II-C) and in each model folder's README.
 
+[![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/jaisheng-ong/wastewater-cod-forecast?utm_source=readme&utm_medium=badge)
+
 ## License
 
 © 2026 Ong Jai Sheng. Licensed under [CC BY-NC-ND 4.0](LICENSE). You may share this work unchanged, for non-commercial purposes, **with citation**. Commercial use and distributing modified versions require the author's written permission.
